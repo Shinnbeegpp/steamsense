@@ -1,0 +1,70 @@
+
+# ==========================================
+# PYTHON ENVIRONMENT
+# ==========================================
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# ==========================================
+# JUPYTER
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# DATASETS AND GENERATED DATA
+# ==========================================
+data/raw/
+data/processed/
+data/splits/
+
+# Keep folder structure with placeholder files if needed
+# !data/raw/.gitkeep
+# !data/processed/.gitkeep
+# !data/splits/.gitkeep
+
+# ==========================================
+# TRAINED MODELS AND WEIGHTS
+# ==========================================
+models/
+
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+*.h5
+*.pkl
+*.joblib
+
+# ==========================================
+# MACHINE LEARNING CACHES
+# ==========================================
+.cache/
+huggingface/
+wandb/
+runs/
+
+# ==========================================
+# ENVIRONMENT VARIABLES
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# IDE AND SYSTEM FILES
+# ==========================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# LOGS
+# ==========================================
+*.log
