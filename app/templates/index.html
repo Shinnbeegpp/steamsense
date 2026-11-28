@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SteamSense - Review Analysis</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #101820;
+            color: #ffffff;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #66c0f4;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #1b2838;
+            color: white;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            background: #1a9fff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #1b2838;
+            border-radius: 8px;
+        }
+
+        .positive {
+            color: #66c285;
+        }
+
+        .negative {
+            color: #ff6b6b;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .probability {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SteamSense</h1>
+
+    <p>
+        Deep Learning-Based Game Review Analysis
+        and Recommendation System
+    </p>
+
+    <h2>Analyze Game Reviews</h2>
+
+    <textarea
+        id="reviewInput"
+        rows="6"
+        placeholder="Enter a Steam game review here..."
+    ></textarea>
+
+    <br>
+
+    <button id="analyzeButton" onclick="analyzeReview()">
+        Analyze Review
+    </button>
+
+    <p id="status"></p>
+
+    <div id="result">
+
+        <h2>Analysis Result</h2>
+
+        <h3 id="sentiment"></h3>
+
+        <p id="confidence"></p>
+
+        <div class="probability">
+            <p id="negativeProbability"></p>
+            <p id="positiveProbability"></p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function analyzeReview() {
+
+    const review = document
+        .getElementById("reviewInput")
+        .value.trim();
+
+    const button = document.getElementById("analyzeButton");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    if (!review) {
+        status.textContent = "Please enter a game review first.";
+        status.className = "error";
+        result.style.display = "none";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+    status.textContent = "SteamSense is analyzing your review...";
+    status.className = "";
+    result.style.display = "none";
+
+    try {
+
+        const response = await fetch("/api/analyze-sentiment", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                review: review
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Analysis failed.");
+        }
+
+        const analysis = data.result;
+
+        const sentimentElement = document.getElementById("sentiment");
+
+        sentimentElement.textContent = analysis.sentiment;
+        sentimentElement.className =
+            analysis.sentiment === "POSITIVE" ? "positive" : "negative";
+
+        document.getElementById("confidence").textContent =
+            "Confidence: " + analysis.confidence + "%";
+
+        document.getElementById("negativeProbability").textContent =
+            "Negative: " + analysis.probabilities.NEGATIVE + "%";
+
+        document.getElementById("positiveProbability").textContent =
+            "Positive: " + analysis.probabilities.POSITIVE + "%";
+
+        result.style.display = "block";
+        status.textContent = "Analysis completed successfully.";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+        status.className = "error";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Analyze Review";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
